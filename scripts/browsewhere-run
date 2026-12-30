@@ -1,0 +1,7 @@
+#!/bin/bash
+# Builds BrowseWhere from this checkout, installs it in /Applications and opens it.
+# Works through a symlink, so it can be linked into a folder on your PATH.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+./build-app.sh --install
+open /Applications/BrowseWhere.app
