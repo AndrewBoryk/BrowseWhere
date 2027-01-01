@@ -7,7 +7,9 @@ A small macOS app that asks which browser should open each link.
 - BrowseWhere is registered for `http`, `https` and HTML files, so macOS can use it as the default browser.
 - Opening a link shows a panel at the mouse pointer with the link's address and a vertical list of browsers.
 - Pick by click, number keys 1-9, or arrow keys and Return. Esc or a click outside the panel cancels.
-- The pointer starts over the panel's header, so the second half of a double-click cannot pick a browser.
+- The pointer starts over the first browser, except near a screen edge, where the panel shifts to stay visible.
+- Clicks on the panel are ignored until the double-click time has passed since the click that opened the link, so the
+  second half of a double-click cannot pick a browser.
 - Links that arrive while the panel is open join it, and all open in the browser picked.
 - Holding Shift opens a private window. Browsers without a way to do that are dimmed and cannot be picked, so a link
   meant to be private never opens in an ordinary window.

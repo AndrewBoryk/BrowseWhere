@@ -51,14 +51,49 @@ final class PickerTests: XCTestCase {
         XCTAssertEqual(LinkLabel(urls: [link, link2]).title, "2 links")
     }
 
-    func testPanelStaysOnScreenWithPointerOnHeader() {
+    func testPanelStaysOnScreenWithPointerOnFirstBrowser() {
         let screen = NSRect(x: 0, y: 0, width: 1000, height: 800)
         let size = NSSize(width: 300, height: 200)
         let middle = PickerPanel.frame(size: size, pointer: NSPoint(x: 500, y: 500), screen: screen)
         XCTAssertTrue(middle.contains(NSPoint(x: 500, y: 500)))
-        XCTAssertGreaterThan(500, middle.maxY - PickerView.headerHeight)
+        XCTAssertEqual(middle.maxY - 500, PickerView.headerHeight + PickerView.padding + PickerView.rowHeight / 2)
         for pointer in [NSPoint(x: 0, y: 0), NSPoint(x: 999, y: 0), NSPoint(x: 0, y: 799), NSPoint(x: 999, y: 799)] {
             XCTAssertTrue(screen.contains(PickerPanel.frame(size: size, pointer: pointer, screen: screen)))
+        }
+    }
+
+    /// Sends real clicks to the first browser, before and after the double-click time.
+    func testSecondHalfOfDoubleClickDoesNotPick() async throws {
+        _ = NSApplication.shared
+        let defaults = UserDefaults(suiteName: "BrowseWhereClickTests")!
+        defaults.removePersistentDomain(forName: "BrowseWhereClickTests")
+        let opened = expectation(description: "opened")
+        var picked: Browser?
+        let controller = PickerController(store: BrowserStore(defaults: defaults) { [safari, chrome] }) { _, browser, _ in
+            picked = browser
+            opened.fulfill()
+        }
+        controller.show([link])
+        let panel = try XCTUnwrap(controller.panel)
+        panel.contentView?.layoutSubtreeIfNeeded()
+        panel.ignoreClicksUntil = 100
+
+        try click(panel, at: 99)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertNotNil(controller.panel, "ignores a click that is too early")
+        XCTAssertNil(picked)
+
+        try click(panel, at: 101)
+        await fulfillment(of: [opened], timeout: 5)
+        XCTAssertEqual(picked, safari)
+    }
+
+    private func click(_ panel: PickerPanel, at time: TimeInterval) throws {
+        let point = NSPoint(x: 40, y: panel.frame.height - PickerView.firstRowCenter)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            panel.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: point, modifierFlags: [], timestamp: time,
+                windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
         }
     }
 

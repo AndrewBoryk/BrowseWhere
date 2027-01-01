@@ -5,6 +5,8 @@ import SwiftUI
 final class PickerPanel: NSPanel {
     var onKeyDown: ((NSEvent) -> Void)?
     var onModifiersChanged: ((NSEvent) -> Void)?
+    /// System uptime before which clicks are dropped, so the second half of a double-click cannot pick a browser.
+    var ignoreClicksUntil: TimeInterval = 0
 
     init(size: NSSize) {
         super.init(
@@ -25,16 +27,18 @@ final class PickerPanel: NSPanel {
     override func sendEvent(_ event: NSEvent) {
         if event.type == .keyDown {
             onKeyDown?(event)
+        } else if event.type == .leftMouseDown, event.timestamp < ignoreClicksUntil {
+            return
         } else {
             if event.type == .flagsChanged { onModifiersChanged?(event) }
             super.sendEvent(event)
         }
     }
 
-    /// Puts the pointer over the header, so the second half of a double-click cannot pick a browser.
+    /// Puts the pointer over the first browser, unless that would push the panel off the screen.
     static func frame(size: NSSize, pointer: NSPoint, screen: NSRect) -> NSRect {
         let x = pointer.x - 40
-        let y = pointer.y + PickerView.headerHeight / 2 - size.height
+        let y = pointer.y + PickerView.firstRowCenter - size.height
         return NSRect(
             x: max(screen.minX, min(x, screen.maxX - size.width)),
             y: max(screen.minY, min(y, screen.maxY - size.height)),

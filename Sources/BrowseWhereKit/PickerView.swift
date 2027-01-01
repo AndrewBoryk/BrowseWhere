@@ -7,6 +7,8 @@ struct PickerView: View {
     static let footerHeight: CGFloat = 38
     static let padding: CGFloat = 8
     static let maxVisibleRows = 8
+    /// Distance from the top of the picker to the middle of the first browser.
+    static let firstRowCenter = headerHeight + padding + rowHeight / 2
 
     static func height(browserCount: Int) -> CGFloat {
         headerHeight + CGFloat(min(max(browserCount, 1), maxVisibleRows)) * rowHeight + padding * 2

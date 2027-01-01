@@ -60,6 +60,10 @@ final class PickerController {
         let visible = screen?.visibleFrame ?? NSRect(origin: .zero, size: size)
         panel.setFrame(PickerPanel.frame(size: size, pointer: pointer, screen: visible), display: true)
 
+        // Counted from the click that opened the link, so a deliberate click is not held up for longer than needed.
+        let sinceClick = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .leftMouseDown)
+        panel.ignoreClicksUntil = ProcessInfo.processInfo.systemUptime - sinceClick + NSEvent.doubleClickInterval
+
         self.model = model
         self.panel = panel
         NSApp?.unhideWithoutActivation()
